@@ -1596,7 +1596,7 @@ async function sendTextDirectly(text) {
             body: JSON.stringify({
                 text: cleanText,
                 user: authenticatedUser,
-                activeCameraId: activeCameraId
+                activeCameraId: activeCameraId,
                 voiceVerifyResult: {
                      verified: isOwnerSessionVerified,
                      isOwner: isOwnerSessionVerified,
