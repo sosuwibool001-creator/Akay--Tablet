@@ -493,7 +493,7 @@ let pingInterval = null;
 let recognition = null;
 let isUserActiveSession = false;
 let authenticatedUser = "เพื่อนเอก (Ake)";
-
+let isOwnerSessionVerified = false;
 // 🎙️ ตัวแปรเก็บไฟล์เสียงเจ้าของเครื่องรอบลงทะเบียนครั้งแรก
 let capturedOwnerAudioBase64 = null;
 let isRecordingOwnerVoice = false;
@@ -1025,6 +1025,7 @@ registerOwnerBtn.addEventListener('click', async () => {
             stepSetup.style.display = 'none';
             step2.style.display = 'block';
             authenticatedUser = name;
+            isOwnerSessionVerified = true;            
             userNameDisplay.innerText = authenticatedUser;
             await initCameraSystem();
             startMainAppSession();
@@ -1146,6 +1147,7 @@ function runAutoVerification(ownerName) {
 
                 const resolvedName = result.ownerName || ownerName || "เจ้าของระบบ";
                 authenticatedUser = resolvedName;
+                isOwnerSessionVerified = true;
                 userNameDisplay.innerText = authenticatedUser;
 
                 await stopAllAuthVoice(true);
@@ -1595,6 +1597,12 @@ async function sendTextDirectly(text) {
                 text: cleanText,
                 user: authenticatedUser,
                 activeCameraId: activeCameraId
+                voiceVerifyResult: {
+                     verified: isOwnerSessionVerified,
+                     isOwner: isOwnerSessionVerified,
+                     speakerName: authenticatedUser,
+                     source: isOwnerSessionVerified ? 'face_auth_session' : 'unverified_session'
+                                   }
             })
         });
         const routeData = await routeRes.json();
@@ -1676,6 +1684,7 @@ snapBtn.addEventListener('click', () => {
 
 function stopSession() {
     isUserActiveSession = false;
+    isOwnerSessionVerified = false;
     isModelSpeaking = false;
     isEnrollingGuest = false;
     isAddingPersonByVoice = false;
